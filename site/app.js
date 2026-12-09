@@ -182,17 +182,28 @@
       else { map.flyTo(target, z, { duration: 0.6 }); map.once("moveend", open); }
     } else if (state.r) {
       map.closePopup();
+      // 모바일: 시트를 '반' 상태로 고정한 뒤, 그 높이 기준으로 남은 지도 영역에 노선을 맞춘다
+      if (mobile()) panel.classList.remove("full", "mini");
       const b = routeLayers[state.r].line.getBounds().extend([D.school.lat, D.school.lng]);
-      opt.init ? map.fitBounds(b, { ...pad, animate: false }) : map.flyToBounds(b, { ...pad, duration: 0.6 });
+      const p = mapPadding();
+      opt.init ? map.fitBounds(b, { ...p, animate: false }) : map.flyToBounds(b, { ...p, duration: 0.6 });
     } else if (!state.q && !state.near && !opt.keepView) {
       map.closePopup();
+      if (mobile() && !opt.init) panel.classList.remove("full", "mini");
       fitAll();
     }
   }
+  // 시트의 '목표' 높이 — 애니메이션 중인 offsetHeight 대신 CSS 값으로 계산
+  function sheetHeight() {
+    if (!mobile()) return 0;
+    if (panel.classList.contains("full")) return innerHeight * 0.9;
+    if (panel.classList.contains("mini")) return $(".brand").offsetHeight + $("#chips").offsetHeight;
+    return innerHeight * 0.58;
+  }
   function mapPadding() {
-    const mobile = innerWidth <= 820;
-    const panelH = mobile ? $("#panel").offsetHeight : 0;
-    return { paddingTopLeft: [30, 30], paddingBottomRight: [mobile ? 30 : 60, 30 + panelH] };
+    if (!mobile()) return { paddingTopLeft: [40, 40], paddingBottomRight: [80, 40] };
+    // 위: 여백, 오른쪽: 지도 도구 버튼 열, 아래: 시트
+    return { paddingTopLeft: [24, 24], paddingBottomRight: [64, sheetHeight() + 20] };
   }
   function fitAll() {
     const b = L.latLngBounds(allStops.map((s) => [s.lat, s.lng])).extend([D.school.lat, D.school.lng]);
