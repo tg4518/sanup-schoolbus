@@ -164,7 +164,9 @@ mark{background:color-mix(in srgb,var(--accent) 45%,transparent);color:inherit;b
   .quick{padding-top:8px}
   .btn{height:34px;font-size:13px}
   .chips{padding:10px 16px}
-  .foot{display:none}
+  .foot{padding:6px 16px calc(6px + env(safe-area-inset-bottom));border-top:0}
+  .foot > span:not(.credit){display:none}
+  .credit{text-align:left;margin-top:0}
   .panel.mini .search,.panel.mini .quick{display:none}
   .leaflet-control-zoom{display:none}
   .map-tools{top:calc(12px + env(safe-area-inset-top))}
@@ -182,3 +184,5 @@ mark{background:color-mix(in srgb,var(--accent) 45%,transparent);color:inherit;b
 .pp-warn{margin:8px 0 0;padding:7px 9px;border-radius:8px;background:var(--soft);color:var(--ink-2);font-size:12px;line-height:1.5}
 .editbar{margin:10px 16px 0;padding:10px 12px;border-radius:12px;border:1.5px dashed var(--ink-3);font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .editbar .btn{height:32px}
+
+.credit{margin-top:4px;font-size:11px;letter-spacing:.04em;color:var(--ink-3);opacity:.8;text-align:right}
