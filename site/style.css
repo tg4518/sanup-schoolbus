@@ -207,3 +207,7 @@ mark{background:transparent;color:inherit;box-shadow:inset 0 -.45em 0 rgba(232,1
   .toast{bottom:auto;top:calc(16px + env(safe-area-inset-top))}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.pp-addr{display:flex;align-items:center;gap:8px;width:100%;margin:12px 0 0;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--soft);text-align:left;font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.pp-addr span{flex:1;min-width:0}
+.pp-addr b{flex:none;font-size:12px;font-weight:700;color:var(--ink)}
+.pp-addr:hover{border-color:var(--ink-3)}

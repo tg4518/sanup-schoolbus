@@ -106,17 +106,19 @@
       <p class="pp-name">${esc(s.name)}</p>${s.note ? `<p class="pp-note">${esc(s.note)}</p>` : ""}
       ${s.approx ? `<p class="pp-warn">지도 위치는 대략적인 위치예요. 정확한 승차 위치는 정류장 이름을 기준으로 확인하세요.</p>` : ""}
       <p class="pp-time">${s.time}${left != null ? `<span class="pp-left">${left === 0 ? "곧 출발" : left + "분 남음"}</span>` : ""}</p>
+      ${s.addr ? `<button type="button" class="pp-addr" data-copy="${s.key}" title="주소 복사"><span>${esc(s.addr)}</span><b>복사</b></button>` : ""}
       <div class="pp-actions">
         <a target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${nm},${s.lat},${s.lng}">카카오 길찾기</a>
         <a target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${s.lat},${s.lng}">로드뷰</a>
         <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=walking">구글 도보길</a>
-        <button type="button" data-share="${s.key}">링크 공유</button>
+        <button type="button" data-share="${s.key}">주소 공유</button>
         <button type="button" class="wide" data-fav="${s.key}">${fav ? "★ 내 정류장 해제" : "☆ 내 정류장으로 저장"}</button>
       </div>`;
   }
   map.on("popupopen", (e) => {
     const el = e.popup.getElement();
     el.querySelector("[data-share]")?.addEventListener("click", (ev) => share(byKey(ev.currentTarget.dataset.share)));
+    el.querySelector("[data-copy]")?.addEventListener("click", (ev) => copyAddr(byKey(ev.currentTarget.dataset.copy)));
     el.querySelector("[data-fav]")?.addEventListener("click", (ev) => {
       toggleFav(ev.currentTarget.dataset.fav);
       e.popup.setContent(popupHtml(byKey(ev.currentTarget.dataset.fav)));
@@ -350,17 +352,28 @@
   });
 
   // ---------- 공유 ----------
+  // 주소 공유: 지도앱 검색창에 붙여넣기 좋은 '정류장 이름 + 주소'가 중심, 사이트 링크는 맨 아래 한 줄
   async function share(s) {
     const base = D.shareUrl || `${location.origin}${location.pathname}`;
     const url = `${base}#r=${s.route.id}&s=${s.idx}`;
-    const text = `[${D.school.name} 스쿨버스] ${s.route.name} ${s.name} ${s.time}`;
+    const msg = [
+      `[${D.school.name} 스쿨버스] ${s.route.name} ${s.time}`,
+      `정류장: ${s.name}${s.note ? ` (${s.note})` : ""}`,
+      s.addr ? `주소: ${s.addr}` : null,
+      `노선도: ${url}`,
+    ].filter(Boolean).join("\n");
     try {
       // url을 따로 넘기면 브라우저가 한글 주소를 xn--/%EC.. 로 바꿔 버리므로 본문에 그대로 넣는다.
       // title도 넘기지 않음 (카카오톡이 제목을 본문 앞에 붙임)
-      const msg = `${text}\n${url}`;
       if (navigator.share) await navigator.share({ text: msg });
-      else { await navigator.clipboard.writeText(msg); toast("링크를 복사했어요"); }
+      else { await navigator.clipboard.writeText(msg); toast("정류장 주소를 복사했어요"); }
     } catch {}
+  }
+  // 주소 줄을 누르면 지도앱에 바로 붙여넣을 수 있게 '주소 + 정류장 이름'만 복사
+  async function copyAddr(s) {
+    const t = `${s.addr} ${s.name}`;
+    try { await navigator.clipboard.writeText(t); toast("주소를 복사했어요. 지도 앱 검색창에 붙여넣으세요"); }
+    catch { toast(t); }
   }
 
   // ---------- 도구 ----------
