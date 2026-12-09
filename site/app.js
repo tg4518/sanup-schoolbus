@@ -63,7 +63,7 @@
         html: `<div class="stop-pin${r.light ? " light" : ""}${s.approx ? " approx" : ""}" style="--c:${r.color}">${pinNo(s)}</div>`,
       });
       const m = L.marker([s.lat, s.lng], { icon, title: s.name, keyboard: true, riseOnHover: true, draggable: EDIT })
-        .bindPopup(() => popupHtml(s), { maxWidth: 280, autoPanPaddingTopLeft: [16, 70], autoPanPaddingBottomRight: [60, 16] })
+        .bindPopup(() => popupHtml(s), { maxWidth: 300, minWidth: 260, autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [60, 16] })
         .bindTooltip(`${s.time} ${s.name}`, { className: "lbl", direction: "top", offset: [0, -12] })
         .on("click", () => go({ r: r.id, s: s.idx }, { fromMap: true }));
       if (EDIT) m.on("dragend", () => {
@@ -101,28 +101,30 @@
     const r = s.route, left = minutesLeft(s.time);
     const fav = store.get("myStop") === s.key;
     const nm = encodeURIComponent(s.name);
-    return `<div class="pp-top"><span class="rbadge${r.light ? " light" : ""}" style="--c:${r.color}">${r.name}</span>
-        <span class="est">정류장 ${pinNo(s)}번 · ${s.idx + 1}/${r.stops.length}번째</span></div>
-      <p class="pp-name">${esc(s.name)}</p>${s.note ? `<p class="pp-note">${esc(s.note)}</p>` : ""}
-      ${s.approx ? `<p class="pp-warn">지도 위치는 대략적인 위치예요. 정확한 승차 위치는 정류장 이름을 기준으로 확인하세요.</p>` : ""}
-      <p class="pp-time">${s.time}${left != null ? `<span class="pp-left">${left === 0 ? "곧 출발" : left + "분 남음"}</span>` : ""}</p>
-      ${s.addr ? `<button type="button" class="pp-addr" data-copy="${s.key}" title="주소 복사"><span>${esc(s.addr)}</span><b>복사</b></button>` : ""}
+    return `<div class="pp-head"><span class="rbadge${r.light ? " light" : ""}" style="--c:${r.color}">${r.name}</span>
+        <p class="pp-name">${esc(s.name)}</p></div>
+      <div class="pp-sub"><b class="pp-time">${s.time}</b>${left != null ? `<span class="pp-left">${left === 0 ? "곧 출발" : left + "분 남음"}</span>` : ""}${s.approx ? `<span class="pp-approx">위치 대략</span>` : ""}
+        <button type="button" class="pp-fav${fav ? " on" : ""}" data-fav="${s.key}" aria-label="${fav ? "내 정류장 해제" : "내 정류장으로 저장"}">${fav ? "★" : "☆"} 내 정류장</button></div>
       <div class="pp-actions">
-        <a target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${nm},${s.lat},${s.lng}">카카오 길찾기</a>
+        <a target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${nm},${s.lat},${s.lng}">길찾기</a>
         <a target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${s.lat},${s.lng}">로드뷰</a>
-        <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=walking">구글 도보길</a>
-        <button type="button" data-share="${s.key}">주소 공유</button>
-        <button type="button" class="wide" data-fav="${s.key}">${fav ? "★ 내 정류장 해제" : "☆ 내 정류장으로 저장"}</button>
-      </div>`;
+        <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=walking">도보길</a>
+        <button type="button" data-share="${s.key}">공유</button>
+      </div>
+      ${s.addr ? `<button type="button" class="pp-addr" data-copy="${s.key}"><span>${esc(s.addr)}</span><b>복사</b></button>` : ""}`;
   }
   map.on("popupopen", (e) => {
     const el = e.popup.getElement();
     el.querySelector("[data-share]")?.addEventListener("click", (ev) => share(byKey(ev.currentTarget.dataset.share)));
     el.querySelector("[data-copy]")?.addEventListener("click", (ev) => copyAddr(byKey(ev.currentTarget.dataset.copy)));
     el.querySelector("[data-fav]")?.addEventListener("click", (ev) => {
-      toggleFav(ev.currentTarget.dataset.fav);
-      e.popup.setContent(popupHtml(byKey(ev.currentTarget.dataset.fav)));
-      map.fire("popupopen", { popup: e.popup });
+      // 팝업 전체를 다시 그리면 지도가 '빈 곳 클릭'으로 보고 팝업을 닫아 버려서 버튼만 바꾼다
+      const b = ev.currentTarget, key = b.dataset.fav;
+      toggleFav(key);
+      const on = store.get("myStop") === key;
+      b.classList.toggle("on", on);
+      b.textContent = `${on ? "★" : "☆"} 내 정류장`;
+      b.setAttribute("aria-label", on ? "내 정류장 해제" : "내 정류장으로 저장");
     });
   });
 
@@ -433,8 +435,8 @@
   }
   function downloadCsv() {
     const q = (v) => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
-    const rows = [["호차", "번호", "정류장", "부가설명", "시간", "위도", "경도", "위치확인"]];
-    allStops.forEach((s) => rows.push([s.route.id, pinNo(s), s.name, s.note || "", s.time, s.lat.toFixed(5), s.lng.toFixed(5), s.approx ? "추정" : "확인"]));
+    const rows = [["호차", "번호", "정류장", "부가설명", "시간", "위도", "경도", "위치확인", "주소"]];
+    allStops.forEach((s) => rows.push([s.route.id, pinNo(s), s.name, s.note || "", s.time, s.lat.toFixed(5), s.lng.toFixed(5), s.approx ? "추정" : "확인", s.moved ? "" : (s.addr || "")])); // 옮긴 정류장은 주소를 비워 두면 reverse_geocode.py가 다시 채움
     const blob = new Blob(["﻿" + rows.map((r) => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "stops.csv" });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
