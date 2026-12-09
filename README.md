@@ -22,7 +22,7 @@
    git subtree push --prefix site origin gh-pages
    ```
    1~2분 뒤 https://tg4518.github.io/sanup-schoolbus/ 에 반영됩니다.
-   - `site/app.js`·`style.css`를 고쳤다면 `site/index.html`의 `?v=15` 숫자를 하나 올려야 방문자 폰의 캐시가 갱신됩니다.
+   - `site/app.js`·`style.css`를 고쳤다면 `site/index.html`의 `?v=16` 숫자를 하나 올려야 방문자 폰의 캐시가 갱신됩니다.
    - 공유 링크 주소는 `tools/build_data.py`의 `shareUrl`(현재 https://온.한국/산업고스쿨)입니다.
 
 ## 정류장 위치 바로잡기 (편집 모드)
