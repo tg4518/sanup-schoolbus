@@ -365,8 +365,10 @@
     try {
       // url을 따로 넘기면 브라우저가 한글 주소를 xn--/%EC.. 로 바꿔 버리므로 본문에 그대로 넣는다.
       // title도 넘기지 않음 (카카오톡이 제목을 본문 앞에 붙임)
-      if (navigator.share) await navigator.share({ text: msg });
-      else { await navigator.clipboard.writeText(msg); toast("정류장 주소를 복사했어요"); }
+      // 휴대폰만 공유창 사용. PC(Windows 공유창)는 카톡 등이 안 떠서 바로 복사
+      const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || navigator.userAgentData?.mobile;
+      if (phone && navigator.share) await navigator.share({ text: msg });
+      else { await navigator.clipboard.writeText(msg); toast("정류장 주소를 복사했어요. 카톡 등에 붙여넣으세요"); }
     } catch {}
   }
   // 주소 줄을 누르면 지도앱에 바로 붙여넣을 수 있게 '주소 + 정류장 이름'만 복사
