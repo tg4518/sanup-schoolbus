@@ -35,6 +35,7 @@
   const norm = (s) => s.replace(/\s+/g, "").toLowerCase();
   allStops.forEach((s) => { s.hay = norm(s.name + (s.note || "")); s.hayCho = cho(s.hay); });
   const EDIT = new URLSearchParams(location.search).has("edit");
+  const LEAD = innerWidth <= 820 ? 120 : 0; // 모바일 팝업과 핀 사이 연결선 길이(px) — style.css의 --lead와 같게
   const pinNo = (s) => s.no ?? s.idx + 1;
   const isChoQuery = (q) => /^[ㄱ-ㅎ]+$/.test(q);
 
@@ -63,7 +64,9 @@
         html: `<div class="stop-pin${r.light ? " light" : ""}${s.approx ? " approx" : ""}" style="--c:${r.color}">${pinNo(s)}</div>`,
       });
       const m = L.marker([s.lat, s.lng], { icon, title: s.name, keyboard: true, riseOnHover: true, draggable: EDIT })
-        .bindPopup(() => popupHtml(s), { maxWidth: 300, minWidth: 260, autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [60, 16] })
+        .bindPopup(() => popupHtml(s), { maxWidth: 300, minWidth: 260, autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [60, 16],
+          // 모바일: 팝업을 핀에서 LEAD px 위로 띄우고 선으로 연결(핀 주변 지도가 가려지지 않게)
+          offset: [0, 7 - LEAD], className: LEAD ? "lead" : "" })
         .bindTooltip(`${s.time} ${s.name}`, { className: "lbl", direction: "top", offset: [0, -12] })
         .on("click", () => go({ r: r.id, s: s.idx }, { fromMap: true }));
       if (EDIT) m.on("dragend", () => {
@@ -108,7 +111,7 @@
       <div class="pp-actions">
         <a target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${nm},${s.lat},${s.lng}">길찾기</a>
         <a target="_blank" rel="noopener" href="https://map.kakao.com/link/roadview/${s.lat},${s.lng}">로드뷰</a>
-        <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=walking">도보길</a>
+        <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=walking">구글맵</a>
         <button type="button" data-share="${s.key}">공유</button>
       </div>
       ${s.addr ? `<button type="button" class="pp-addr" data-copy="${s.key}"><span>${esc(s.addr)}</span><b>복사</b></button>` : ""}`;
@@ -176,10 +179,13 @@
     if (state.r && state.s != null) {
       const s = D.routes.find((r) => r.id === state.r).stops[state.s];
       if (mobile()) { panel.classList.remove("full"); panel.classList.add("mini"); }
-      const z = Math.max(map.getZoom(), 15);
-      // 하단 시트/팝업에 가리지 않도록 정류장을 화면 위쪽 보이는 영역에 맞춘다
-      const sheet = mobile() ? 150 : 0; // 접힌 시트 높이(.panel.mini) — 애니메이션 중 offsetHeight는 부정확
-      const pt = map.project([s.lat, s.lng], z).add([0, sheet / 2 - 110]);
+      // 주변 길이 보이도록 너무 확대돼 있으면 16으로 맞춤
+      const z = Math.min(Math.max(map.getZoom(), 15), 16);
+      // 모바일: 팝업은 화면 위쪽, 핀은 그 아래(연결선 끝)에 오도록 지도 중심을 옮긴다
+      // 핀 화면 y = 팝업 위 여백(56) + 팝업 높이(약 220) + 연결선(LEAD)
+      const H = map.getSize().y;
+      const pinY = mobile() ? Math.min(56 + 220 + LEAD, H - 150 - 60) : H / 2 + 110;
+      const pt = map.project([s.lat, s.lng], z).add([0, H / 2 - pinY]);
       const target = map.unproject(pt, z);
       const open = () => markers[s.key].openPopup();
       if (opt.init) { map.setView(target, z, { animate: false }); setTimeout(open, 50); }
