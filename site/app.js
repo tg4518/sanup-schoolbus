@@ -343,8 +343,11 @@
     const url = `${base}#r=${s.route.id}&s=${s.idx}`;
     const text = `[${D.school.name} 스쿨버스] ${s.route.name} ${s.name} ${s.time}`;
     try {
-      if (navigator.share) await navigator.share({ title: "스쿨버스 정류장", text, url });
-      else { await navigator.clipboard.writeText(`${text}\n${url}`); toast("링크를 복사했어요"); }
+      // url을 따로 넘기면 브라우저가 한글 주소를 xn--/%EC.. 로 바꿔 버리므로 본문에 그대로 넣는다.
+      // title도 넘기지 않음 (카카오톡이 제목을 본문 앞에 붙임)
+      const msg = `${text}\n${url}`;
+      if (navigator.share) await navigator.share({ text: msg });
+      else { await navigator.clipboard.writeText(msg); toast("링크를 복사했어요"); }
     } catch {}
   }
 
