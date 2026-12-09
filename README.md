@@ -14,7 +14,14 @@
 ## 노선이 바뀌었을 때
 1. `data/stops.csv`를 엑셀로 열어 수정합니다 (시간·이름·추가/삭제).
 2. `python tools/build_data.py` 실행 → `site/data.js`가 새로 만들어집니다.
-3. `site/` 폴더를 다시 올립니다.
+3. 커밋 후 배포합니다 (아래 두 줄).
+   ```powershell
+   git add -A; git commit -m "노선 수정"; git push
+   ```
+   ```powershell
+   git subtree push --prefix site origin gh-pages
+   ```
+   1~2분 뒤 https://tg4518.github.io/sanup-schoolbus/ 에 반영됩니다.
 
 ## 정류장 위치 바로잡기 (편집 모드)
 - 주소 뒤에 `?edit`를 붙여 엽니다 (예: `http://localhost:5173/?edit`).
