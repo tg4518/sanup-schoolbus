@@ -442,7 +442,6 @@
   }
 
   $("#schoolName").textContent = D.school.name;
-  $("#valid").textContent = `${D.validFrom.replace(/-/g, ".")}~`;
   $("#strip").innerHTML = D.routes.map((r) => `<i style="--c:${r.color}"></i>`).join("");
   $("#notice").textContent = `※ ${D.title} (${D.validFrom.replace(/-/g, ".")}~ 적용, 반영일 ${D.updated})`;
   renderEditBar();
