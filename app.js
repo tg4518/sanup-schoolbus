@@ -133,7 +133,8 @@
   function placePopup(popup, s) {
     const dx = mobile() ? 0 : sideFor(s) * SIDE_DX;
     popup.options.offset = L.point(dx, 7 - LEAD);
-    const len = Math.hypot(dx, LEAD + 19), rot = Math.atan2(dx, LEAD + 19);
+    // 꼬리는 박스 안쪽(박스 아래 끝에서 28px 위)에서 시작해 핀 위쪽 끝에서 끝난다
+    const V = LEAD + 19 + 28, len = Math.hypot(dx, V), rot = Math.atan2(dx, V);
     const el = popup.getElement();
     el.style.setProperty("--len", `${len}px`);
     el.style.setProperty("--rot", `${rot}rad`);
