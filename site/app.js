@@ -35,7 +35,7 @@
   const norm = (s) => s.replace(/\s+/g, "").toLowerCase();
   allStops.forEach((s) => { s.hay = norm(s.name + (s.note || "")); s.hayCho = cho(s.hay); });
   const EDIT = new URLSearchParams(location.search).has("edit");
-  const LEAD = innerWidth <= 820 ? 120 : 0; // 모바일 팝업과 핀 사이 연결선 길이(px) — style.css의 --lead와 같게
+  const LEAD = 120; // 팝업을 핀보다 위로 띄우는 높이(px). 연결선은 placePopup()에서 계산
   const pinNo = (s) => s.no ?? s.idx + 1;
   const isChoQuery = (q) => /^[ㄱ-ㅎ]+$/.test(q);
 
@@ -64,9 +64,9 @@
         html: `<div class="stop-pin${r.light ? " light" : ""}${s.approx ? " approx" : ""}" style="--c:${r.color}">${pinNo(s)}</div>`,
       });
       const m = L.marker([s.lat, s.lng], { icon, title: s.name, keyboard: true, riseOnHover: true, draggable: EDIT })
-        .bindPopup(() => popupHtml(s), { maxWidth: 300, minWidth: 260, autoPanPaddingTopLeft: [16, 16], autoPanPaddingBottomRight: [60, 16],
-          // 모바일: 팝업을 핀에서 LEAD px 위로 띄우고 선으로 연결(핀 주변 지도가 가려지지 않게)
-          offset: [0, 7 - LEAD], className: LEAD ? "lead" : "" })
+        .bindPopup(() => popupHtml(s), { maxWidth: mobile() ? 264 : 300, minWidth: mobile() ? 250 : 260, autoPanPaddingTopLeft: [16, 8], autoPanPaddingBottomRight: [60, 16],
+          // 팝업을 핀에서 LEAD px 위로 띄우고 선으로 연결(핀 주변 지도가 가려지지 않게)
+          offset: [0, 7 - LEAD], className: "lead" })
         .bindTooltip(`${s.time} ${s.name}`, { className: "lbl", direction: "top", offset: [0, -12] })
         .on("click", () => go({ r: r.id, s: s.idx }, { fromMap: true }));
       if (EDIT) m.on("dragend", () => {
@@ -116,8 +116,33 @@
       </div>
       ${s.addr ? `<button type="button" class="pp-addr" data-copy="${s.key}"><span>${esc(s.addr)}</span><b>복사</b></button>` : ""}`;
   }
+  // PC: 박스를 정류장의 왼쪽 위/오른쪽 위 중 버스 경로가 덜 지나가는 쪽에 띄운다
+  const SIDE_DX = 200;
+  function sideFor(s) {
+    const p0 = map.latLngToContainerPoint([s.lat, s.lng]);
+    let left = 0, right = 0;
+    for (const [la, ln] of s.route.path || []) {
+      const p = map.latLngToContainerPoint([la, ln]);
+      const dx = p.x - p0.x, up = p0.y - p.y; // up>0: 정류장보다 위
+      if (Math.abs(dx) < 20 || Math.abs(dx) > 420 || up < -40 || up > 420) continue;
+      dx < 0 ? left++ : right++;
+    }
+    return left <= right ? -1 : 1;
+  }
+  // 팝업 위치(offset)와 하얀 연결선(길이·각도)을 정한다
+  function placePopup(popup, s) {
+    const dx = mobile() ? 0 : sideFor(s) * SIDE_DX;
+    popup.options.offset = L.point(dx, 7 - LEAD);
+    const len = Math.hypot(dx, LEAD + 19), rot = Math.atan2(dx, LEAD + 19);
+    const el = popup.getElement();
+    el.style.setProperty("--len", `${len}px`);
+    el.style.setProperty("--rot", `${rot}rad`);
+    popup.update();
+  }
   map.on("popupopen", (e) => {
     const el = e.popup.getElement();
+    const own = el.querySelector("[data-fav]");
+    if (own) placePopup(e.popup, byKey(own.dataset.fav));
     el.querySelector("[data-share]")?.addEventListener("click", (ev) => share(byKey(ev.currentTarget.dataset.share)));
     el.querySelector("[data-copy]")?.addEventListener("click", (ev) => copyAddr(byKey(ev.currentTarget.dataset.copy)));
     el.querySelector("[data-fav]")?.addEventListener("click", (ev) => {
@@ -181,10 +206,12 @@
       if (mobile()) { panel.classList.remove("full"); panel.classList.add("mini"); }
       // 주변 길이 보이도록 너무 확대돼 있으면 16으로 맞춤
       const z = Math.min(Math.max(map.getZoom(), 15), 16);
-      // 모바일: 팝업은 화면 위쪽, 핀은 그 아래(연결선 끝)에 오도록 지도 중심을 옮긴다
-      // 핀 화면 y = 팝업 위 여백(56) + 팝업 높이(약 220) + 연결선(LEAD)
+      // 팝업은 화면 위쪽, 핀은 그 아래(연결선 끝)에 오도록 지도 중심을 옮긴다
+      // 핀 화면 y = 팝업 위 여백(topY) + 팝업 높이(약 220) + 연결선(LEAD)
       const H = map.getSize().y;
-      const pinY = mobile() ? Math.min(56 + 220 + LEAD, H - 150 - 60) : H / 2 + 110;
+      // 모바일: 박스 윗선을 오른쪽 위 지도 버튼(.map-tools) 윗선과 맞춤
+      const topY = mobile() ? $(".map-tools").getBoundingClientRect().top - map.getContainer().getBoundingClientRect().top : 56;
+      const pinY = Math.min(topY + 220 + LEAD, H - (mobile() ? 150 : 0) - 60);
       const pt = map.project([s.lat, s.lng], z).add([0, H / 2 - pinY]);
       const target = map.unproject(pt, z);
       const open = () => markers[s.key].openPopup();

@@ -157,9 +157,8 @@ mark{background:transparent;color:inherit;box-shadow:inset 0 -.45em 0 rgba(232,1
 /* 팝업 */
 .leaflet-popup-content-wrapper{border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);border:1px solid var(--line)}
 .leaflet-popup-tip{background:var(--panel);box-shadow:none}
-/* 모바일: 팝업과 정류장 핀을 잇는 선 (app.js의 LEAD와 같은 길이) */
-.leaflet-popup.lead{--lead:139px}
-.leaflet-popup.lead::after{content:"";position:absolute;left:50%;top:calc(100% - 8px);width:2px;height:var(--lead);margin-left:-1px;background:var(--ink);opacity:.55;pointer-events:none}
+/* 팝업과 정류장 핀을 잇는 하얀 선 (app.js의 LEAD와 같은 길이) */
+.leaflet-popup.lead::after{content:"";position:absolute;left:50%;top:calc(100% - 8px);width:4px;height:var(--len,139px);margin-left:-2px;background:var(--panel);box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.18);border-radius:0 0 2px 2px;transform-origin:50% 0;transform:rotate(var(--rot,0rad));pointer-events:none}
 .leaflet-popup-content{margin:12px 14px;font-family:var(--font)}
 .pp-head{display:flex;gap:8px;align-items:center;padding-right:18px}
 .pp-head .rbadge{flex:none}
