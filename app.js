@@ -106,7 +106,7 @@
     const nm = encodeURIComponent(s.name);
     return `<div class="pp-head"><span class="rbadge${r.light ? " light" : ""}" style="--c:${r.color}">${r.name}</span>
         <p class="pp-name">${esc(s.name)}</p></div>
-      <div class="pp-sub"><b class="pp-time">${s.time}</b>${left != null ? `<span class="pp-left">${left === 0 ? "곧 출발" : left + "분 남음"}</span>` : ""}${s.approx ? `<span class="pp-approx">위치 대략</span>` : ""}
+      <div class="pp-sub"><b class="pp-time">${s.time}</b>${left != null ? `<span class="pp-left">${left === 0 ? "곧 출발" : left + "분 남음"}</span>` : ""}${s.ars ? `<span class="pp-ars" title="정류장 번호 · 카카오맵/네이버지도에서 검색하면 버스 도착 정보를 볼 수 있어요">#${s.ars}</span>` : ""}${s.approx ? `<span class="pp-approx">위치 대략</span>` : ""}
         <button type="button" class="pp-fav${fav ? " on" : ""}" data-fav="${s.key}" aria-label="${fav ? "내 정류장 해제" : "내 정류장으로 저장"}">${fav ? "★" : "☆"} 내 정류장</button></div>
       <div class="pp-actions">
         <a target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${nm},${s.lat},${s.lng}">길찾기</a>
@@ -469,8 +469,8 @@
   }
   function downloadCsv() {
     const q = (v) => /[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v;
-    const rows = [["호차", "번호", "정류장", "부가설명", "시간", "위도", "경도", "위치확인", "주소"]];
-    allStops.forEach((s) => rows.push([s.route.id, pinNo(s), s.name, s.note || "", s.time, s.lat.toFixed(5), s.lng.toFixed(5), s.approx ? "추정" : "확인", s.moved ? "" : (s.addr || "")])); // 옮긴 정류장은 주소를 비워 두면 reverse_geocode.py가 다시 채움
+    const rows = [["호차", "번호", "정류장", "부가설명", "시간", "위도", "경도", "위치확인", "정류장번호", "주소"]];
+    allStops.forEach((s) => rows.push([s.route.id, pinNo(s), s.name, s.note || "", s.time, s.lat.toFixed(5), s.lng.toFixed(5), s.approx ? "추정" : "확인", s.moved ? "" : (s.ars || ""), s.moved ? "" : (s.addr || "")])); // 옮긴 정류장은 주소를 비워 두면 reverse_geocode.py가 다시 채움
     const blob = new Blob(["﻿" + rows.map((r) => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "stops.csv" });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
