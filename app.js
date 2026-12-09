@@ -40,6 +40,7 @@
 
   // ---------- 지도 ----------
   const map = L.map("map", { zoomControl: false, preferCanvas: false }).setView([D.school.lat, D.school.lng], 11);
+  map.attributionControl.setPrefix(false); // "Leaflet" 표기 제거 (OSM 저작권 표기는 라이선스상 유지)
   L.control.zoom({ position: "bottomright" }).addTo(map);
   // 기본 지도: OpenStreetMap (키 불필요, 한글 지명). 다크 모드는 CSS 필터로 반전.
   // 학교 서버에 올릴 때 브이월드(vworld.kr) 무료 키를 받아 아래 URL만 바꾸면 국토부 지도로 교체 가능.
