@@ -22,7 +22,7 @@
     r.light = isLight(r.color);
     r.first = r.stops[0].time; r.last = r.stops[r.stops.length - 1].time;
     r.arrive = D.school.arrive || null;
-    r.stops.forEach((s, i) => { s.route = r; s.idx = i; s.key = `${r.id}-${i}`; allStops.push(s); });
+    r.stops.forEach((s, i) => { s.route = r; s.idx = i; s.key = `${r.id}-${s.no ?? i}`; allStops.push(s); });
   });
   const byKey = (k) => allStops.find((s) => s.key === k);
 
@@ -100,7 +100,7 @@
     const r = s.route, left = minutesLeft(s.time);
     const fav = store.get("myStop") === s.key;
     const nm = encodeURIComponent(s.name);
-    return `<div class="pp-top"><span class="mini${r.light ? " light" : ""}" style="--c:${r.color}">${r.name}</span>
+    return `<div class="pp-top"><span class="rbadge${r.light ? " light" : ""}" style="--c:${r.color}">${r.name}</span>
         <span class="est">정류장 ${pinNo(s)}번 · ${s.idx + 1}/${r.stops.length}번째</span></div>
       <p class="pp-name">${esc(s.name)}</p>${s.note ? `<p class="pp-note">${esc(s.note)}</p>` : ""}
       ${s.approx ? `<p class="pp-warn">지도 위치는 대략적인 위치예요. 정확한 승차 위치는 정류장 이름을 기준으로 확인하세요.</p>` : ""}
@@ -228,7 +228,7 @@
   }
   function resultRow(s, right) {
     const r = s.route;
-    return `<button class="result" data-key="${s.key}"><span class="mini${r.light ? " light" : ""}" style="--c:${r.color}">${r.name}</span>
+    return `<button class="result" data-key="${s.key}"><span class="rbadge${r.light ? " light" : ""}" style="--c:${r.color}">${r.name}</span>
       <span><div class="nm">${s._hl || esc(s.name)}</div>${s.note ? `<div class="nt">${esc(s.note)}</div>` : ""}</span>
       <span class="right">${right}</span></button>`;
   }
@@ -411,6 +411,8 @@
   }
 
   $("#schoolName").textContent = D.school.name;
+  $("#valid").textContent = `${D.validFrom.replace(/-/g, ".")}~`;
+  $("#strip").innerHTML = D.routes.map((r) => `<i style="--c:${r.color}"></i>`).join("");
   $("#notice").textContent = `※ ${D.title} (${D.validFrom.replace(/-/g, ".")}~ 적용, 반영일 ${D.updated})`;
   renderEditBar();
   applyTheme();
