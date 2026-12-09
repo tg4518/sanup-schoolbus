@@ -36,7 +36,8 @@ def main():
         ss = [{"no": int(s["번호"]), "name": s["정류장"].strip(), "note": s["부가설명"].strip() or None,
                "time": s["시간"].strip(), "lat": float(s["위도"]), "lng": float(s["경도"]),
                "approx": s["위치확인"].strip() != "확인",
-               "addr": (s.get("주소") or "").strip() or None}
+               "addr": (s.get("주소") or "").strip() or None,
+               "ars": (s.get("정류장번호") or "").strip() or None}
               for s in stops if int(s["호차"]) == rid]
         ss.sort(key=lambda s: s["time"])
         item = {"id": rid, "name": f"{rid}호차", "area": r["지역"], "capacity": int(r["정원"]),
