@@ -339,7 +339,8 @@
 
   // ---------- 공유 ----------
   async function share(s) {
-    const url = `${location.origin}${location.pathname}#r=${s.route.id}&s=${s.idx}`;
+    const base = D.shareUrl || `${location.origin}${location.pathname}`;
+    const url = `${base}#r=${s.route.id}&s=${s.idx}`;
     const text = `[${D.school.name} 스쿨버스] ${s.route.name} ${s.name} ${s.time}`;
     try {
       if (navigator.share) await navigator.share({ title: "스쿨버스 정류장", text, url });

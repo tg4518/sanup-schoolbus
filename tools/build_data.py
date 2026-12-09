@@ -11,7 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SCHOOL = {"name": "울산산업고등학교", "address": "울산광역시 울주군 언양읍",
           "lat": 35.55327, "lng": 129.11613, "arrive": "08:30"}
-META = {"title": "2026 울산산업고 통학버스 노선", "validFrom": "2026-03-03"}
+META = {"title": "2026 울산산업고 통학버스 노선", "validFrom": "2026-03-03",
+        # 공유 링크에 쓸 주소 (온.한국 단축 주소 → GitHub Pages로 302 이동, #뒤 값은 유지됨)
+        "shareUrl": "https://온.한국/산업고스쿨"}
 
 def read(name):
     with open(ROOT / "data" / name, encoding="utf-8-sig", newline="") as f:
